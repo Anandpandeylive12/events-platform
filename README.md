@@ -1,149 +1,250 @@
-1. Introduction
-This project implements a full-stack event discovery platform that automatically collects public event data from online sources, processes it using Artificial Intelligence, and displays approved events to end users through a modern web interface.
-The system simulates a real-world event aggregation product similar to platforms like Eventbrite or Meetup, with additional features such as admin moderation, AI-powered summaries, and real-time updates.
+# Event Discovery Platform
 
-2. System Architecture
-The application follows a modern client-server architecture.
-Technology Stack
-Layer	Technology
-Frontend	Next.js (React)
-Styling	Tailwind CSS
-Backend	Next.js API Routes
-Database	MongoDB Atlas
-ORM	Mongoose
-Authentication	Google OAuth (NextAuth)
-AI	OpenAI / OpenRouter
-Scraping	Puppeteer
-Deployment	Vercel
+A full-stack Event Discovery Platform that automatically collects public event data, processes it using AI, and displays approved events through a modern web interface with an admin moderation system.
 
-3. Application Architecture Diagram (Logical)
+Live Site: https://events-platform-beta.vercel.app  
+Admin Dashboard: https://events-platform-beta.vercel.app/admin  
+
+---
+
+## Overview
+
+This platform solves the problem of discovering and managing public events by providing:
+
+• Automated event ingestion from public sources  
+• Admin approval workflow  
+• AI-generated event summaries  
+• Public event browsing interface  
+• Lead capture system  
+• Real-time dashboard and moderation tools  
+
+The system follows a professional data pipeline architecture used in production systems.
+
+---
+
+## Live Links
+
+Public Website  
+https://events-platform-beta.vercel.app/
+
+Admin Dashboard  
+https://events-platform-beta.vercel.app/admin
+
+Admin access requires Google Login.
+
+---
+
+## Core Features
+
+### Public User Features
+
+• View approved events  
+• Search events  
+• Pagination support  
+• AI-generated summaries  
+• View event details  
+• Get Tickets modal  
+• Lead capture (email collection)  
+• Real-time updates  
+
+---
+
+### Admin Features
+
+• Google OAuth login  
+• Fetch events from Sydney.com  
+• Approve events  
+• Unapprove events  
+• Activate / Inactivate events  
+• Event moderation dashboard  
+• Real-time stats  
+
+Stats include:
+
+• Total events  
+• Approved events  
+• New events  
+• Inactive events  
+• Leads collected  
+
+---
+
+### AI Features
+
+• Automatic AI-generated summaries
+• Uses OpenRouter AI API
+• Summaries stored in MongoDB
+• Displayed on public event cards
+
+---
+
+## Tech Stack
+
+Frontend  
+• Next.js 16  
+• React  
+• Tailwind CSS  
+
+Backend  
+• Next.js API Routes  
+• Node.js  
+
+Database  
+• MongoDB Atlas  
+• Mongoose  
+
+Authentication  
+• NextAuth.js  
+• Google OAuth  
+
+Scraping  
+• Puppeteer  
+
+AI  
+• OpenRouter API  
+
+Deployment  
+• Vercel  
+
+---
+
+## System Architecture
+
+Sydney.com → Puppeteer Scraper → MongoDB → Admin Approval → Public Website
+
+AI Pipeline:
+
+Event → OpenRouter API → AI Summary → MongoDB → UI Display
 
 
+---
+
+## Database Schema
+
+Event Collection
+
+| Field | Type |
+|------|------|
+_id | ObjectId
+title | String
+description | String
+aiSummary | String
+imageUrl | String
+originalUrl | String
+sourceName | String
+city | String
+status | String
+lastScrapedAt | Date
+
+Lead Collection
+
+| Field | Type |
+|------|------|
+_id | ObjectId
+email | String
+eventId | ObjectId
+createdAt | Date
+
+---
+
+## API Documentation
+
+### Public APIs
+
+| Method | Endpoint | Description |
+|------|----------|-------------|
+GET | /api/events | Get approved events
+POST | /api/leads | Save user email lead
+
+---
+
+### Admin APIs
+
+| Method | Endpoint | Description |
+|------|----------|-------------|
+GET | /api/admin/events | Get all events
+GET | /api/admin/stats | Get dashboard stats
+POST | /api/admin/approve | Update event status
+GET | /api/scrape/sydney | Scrape new events
+
+---
+
+## Event Status Workflow
+
+new → approved → inactive
+approved → new
+inactive → new
 
 
- 
-5. Database Design
-Event Schema
-Field	Type
-title	String
-description	String
-aiSummary	String
-imageUrl	String
-originalUrl	String
-city	String
-sourceName	String
-status	new / approved / inactive
-lastScrapedAt	Date
+Only approved events appear on the public website.
+
+---
+
+## Installation Guide
+
+Clone repository
+git clone https://github.com/yourusername/events-platform.git
+
+cd events-platform
+Install dependencies
+npm install
+Create .env.local
+MONGODB_URI=your_mongodb_uri
+NEXTAUTH_SECRET=your_secret
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+OPENROUTER_API_KEY=your_openrouter_key
 
 
+Run locally
+npm run dev
 
-6. AI Integration
-Each event is processed using a Large Language Model.
-Purpose:
-•	Generate short, user-friendly summaries.
-•	Improve content quality.
-AI Prompt:
-        summarizeEvent(title, description)
-Stored as:
-        aiSummary
-
-7. Admin System
-The admin dashboard is protected using Google OAuth.
-Admin URL: https://events-platform-beta.vercel.app/admin 
-Admin Features
-Feature
-Google Login
-Manual scraping trigger
-Approve events
-Unapprove events
-Inactivate events
-Reactivate events
-Real-time statistics
-Filtering (new/approved/inactive)
-
-8. Event Status Lifecycle
-Status	Meaning
-new	Newly scraped
-approved	Visible to users
-inactive	Hidden from users
-Only approved events are displayed on the public site.
-
-9. Public User Interface
-Home URL: https://events-platform-beta.vercel.app/
-Features
-Feature
-Event cards
-Search
-Pagination
-GET TICKETS modal
-Lead capture
-Real-time refresh
-Only approved events
+Visit
+http://localhost:3000
 
 
-10. API Endpoints
-API Table (Very Important)
-Endpoint	Method	Purpose
-/api/events	GET	Get approved events
-/api/scrape/sydney	GET	Scrape Sydney.com
-/api/admin/events	GET	All events (admin)
-/api/admin/approve	POST	Update status
-/api/admin/stats	GET	Dashboard stats
-/api/leads	POST	Store user leads
-/api/auth/*	GET	OAuth authentication
+---
 
-11. Real-Time Updates
-The system uses polling every 3 seconds:
-setInterval(load, 3000)
-This ensures:
-•	Admin changes appear immediately.
-•	No manual page refresh needed.
+## Deployment
 
-12. Security
-Area	Implementation
-Authentication	Google OAuth
-Admin access	Protected route
-Database	MongoDB Atlas
-API	Server-side only
-Secrets	Environment variables
+Deployed on Vercel
 
-13. Deployment
-The application is deployed using Vercel.
-Environment Variables
-Variable
-MONGODB_URI
-NEXTAUTH_SECRET
-GOOGLE_CLIENT_ID
-GOOGLE_CLIENT_SECRET
-OPENAI_API_KEY
+Production Links:
 
-14. Professional Features Achieved
-This project demonstrates:
-Concept
-Full-stack architecture
-Real-time data systems
-AI integration
-OAuth authentication
-Admin workflows
-Data moderation
-Production deployment
+Public  
+https://events-platform-beta.vercel.app/
 
-15. Limitations
-Limitation
-Scraping limited to one source
-AI quota depends on API plan
-No user accounts yet
+Admin  
+https://events-platform-beta.vercel.app/admin
 
-16. Future Enhancements
-Improvement
-Multi-source scraping
-Category classification
-Recommendation system
-Email alerts
-User profiles
-Mobile app
+---
 
-17. Conclusion
-This project successfully demonstrates the design and implementation of a real-world event discovery platform with automated data ingestion, AI enrichment, admin moderation, and public user access.
-The system closely mirrors professional SaaS architectures used in industry and provides a strong foundation for further expansion.
+## Admin Workflow
+
+Step 1: Login via Google  
+Step 2: Click "Fetch from Sydney.com"  
+Step 3: Review new events  
+Step 4: Click Approve  
+Step 5: Approved events appear on homepage  
+
+---
+
+## AI Integration
+
+Uses OpenRouter API for AI summaries.
+
+Process:
+
+app/
+api/
+admin/
+
+lib/
+mongodb.js
+ai.js
+scrapers/
+
+models/
+Event.js
+Lead.js
 
